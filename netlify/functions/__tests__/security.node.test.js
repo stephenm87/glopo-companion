@@ -187,14 +187,14 @@ test('fails closed with 503 when Blobs store is unavailable and isolates product
     let prodCalls = 0;
     let previewCalls = 0;
     let connected = 0;
-    resolveRateLimitStore({
+    await resolveRateLimitStore({
         event: { blobs: 'encoded-context' },
         env: { CONTEXT: 'production' },
         connectLambdaFn: () => { connected += 1; },
         getStoreFn: () => { prodCalls += 1; return createMemoryStore(); },
         getDeployStoreFn: () => { previewCalls += 1; return createMemoryStore(); },
     });
-    resolveRateLimitStore({
+    await resolveRateLimitStore({
         event: { blobs: 'encoded-context' },
         env: { CONTEXT: 'deploy-preview' },
         connectLambdaFn: () => { connected += 1; },

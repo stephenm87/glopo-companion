@@ -1,5 +1,12 @@
 const crypto = require('node:crypto');
-const { connectLambda, getDeployStore, getStore } = require('@netlify/blobs');
+
+let cachedBlobsModulePromise = null;
+async function loadBlobsModule() {
+    if (!cachedBlobsModulePromise) {
+        cachedBlobsModulePromise = import('@netlify/blobs');
+    }
+    return cachedBlobsModulePromise;
+}
 
 const RATE_LIMIT_STORE_NAME = 'glopo-companion-rate-limits';
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -141,22 +148,28 @@ function secondsUntilNextUtcMidnight(now = Date.now()) {
     return Math.max(1, Math.ceil((nextMidnight - now) / 1000));
 }
 
-function resolveRateLimitStore({
+async function resolveRateLimitStore({
     event = null,
     env = process.env,
     store = null,
-    connectLambdaFn = connectLambda,
-    getStoreFn = getStore,
-    getDeployStoreFn = getDeployStore,
+    connectLambdaFn = null,
+    getStoreFn = null,
+    getDeployStoreFn = null,
 } = {}) {
     if (store) return store;
-    if (event && event.blobs && typeof connectLambdaFn === 'function') {
-        connectLambdaFn(event);
+    const blobs = (!connectLambdaFn || !getStoreFn || !getDeployStoreFn)
+        ? await loadBlobsModule()
+        : null;
+    const connectFn = connectLambdaFn || blobs?.connectLambda;
+    const prodStoreFn = getStoreFn || blobs?.getStore;
+    const deployStoreFn = getDeployStoreFn || blobs?.getDeployStore;
+    if (event && event.blobs && typeof connectFn === 'function') {
+        connectFn(event);
     }
     if (isProductionContext(env)) {
-        return getStoreFn(RATE_LIMIT_STORE_NAME);
+        return prodStoreFn(RATE_LIMIT_STORE_NAME);
     }
-    return getDeployStoreFn(RATE_LIMIT_STORE_NAME);
+    return deployStoreFn(RATE_LIMIT_STORE_NAME);
 }
 
 function checkBadTokenLimit(key, now = Date.now()) {
@@ -211,9 +224,9 @@ async function protectEndpoint(event, {
     maxBodyBytes = DEFAULT_MAX_BODY_BYTES,
     env = process.env,
     store = null,
-    connectLambdaFn = connectLambda,
-    getStoreFn = getStore,
-    getDeployStoreFn = getDeployStore,
+    connectLambdaFn = null,
+    getStoreFn = null,
+    getDeployStoreFn = null,
     now = Date.now(),
 } = {}) {
     const origin = getHeader(event, 'origin');
@@ -319,7 +332,7 @@ async function protectEndpoint(event, {
 
     let rateStore;
     try {
-        rateStore = resolveRateLimitStore({
+        rateStore = await resolveRateLimitStore({
             event,
             env,
             store,
