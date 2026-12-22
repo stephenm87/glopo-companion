@@ -14,7 +14,7 @@ const inputSchema = z.object({
 });
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 12 });
+    const security = await protectEndpoint(event, { maxRequests: 12, scope: 'generate-intro' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') {

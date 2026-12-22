@@ -137,7 +137,7 @@ function getCaseEmbeddings(apiKey) {
 
 // ── Handler ───────────────────────────────────────────────────────────────────
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 30 });
+    const security = await protectEndpoint(event, { maxRequests: 30, scope: 'semantic-search' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') {

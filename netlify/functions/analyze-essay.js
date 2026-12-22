@@ -129,7 +129,7 @@ Always identify how the 4 core concepts (Power, Sovereignty, Legitimacy, Interde
 }
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 12 });
+    const security = await protectEndpoint(event, { maxRequests: 12, scope: 'analyze-essay' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') {

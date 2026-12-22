@@ -13,6 +13,7 @@
         "test:unit": "node --test src/__tests__/*.node.test.mjs"
     },
     "dependencies": {
+        "@netlify/blobs": "^9.1.6",
         "@supabase/supabase-js": "2.112.0",
         "clsx": "^2.0.0",
         "lucide-react": "^0.263.1",

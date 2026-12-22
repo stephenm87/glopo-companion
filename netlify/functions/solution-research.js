@@ -35,7 +35,7 @@ const draftSchema = z.object({
 });
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 15 });
+    const security = await protectEndpoint(event, { maxRequests: 15, scope: 'solution-research' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
