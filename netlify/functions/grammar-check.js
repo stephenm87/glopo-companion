@@ -82,7 +82,7 @@ async function checkWithGemini(text, apiKey) {
 }
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 30 });
+    const security = await protectEndpoint(event, { maxRequests: 30, scope: 'grammar-check' });
     if (security.response) return security.response;
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
 

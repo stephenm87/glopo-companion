@@ -24,7 +24,7 @@ const compareSchema = z.object({
 });
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 12 });
+    const security = await protectEndpoint(event, { maxRequests: 12, scope: 'compare-research' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };

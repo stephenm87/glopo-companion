@@ -15,7 +15,7 @@ const outputSchema = z.object({
 });
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 20 });
+    const security = await protectEndpoint(event, { maxRequests: 20, scope: 'command-term-check' });
     if (security.response) return security.response;
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
 

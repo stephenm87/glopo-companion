@@ -41,7 +41,7 @@ const CASE_POOL = [
 ];
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 20 });
+    const security = await protectEndpoint(event, { maxRequests: 20, scope: 'find-cases' });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') {

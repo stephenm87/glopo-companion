@@ -49,7 +49,7 @@ const outputSchema = z.object({
 });
 
 exports.handler = async (event) => {
-    const security = await protectEndpoint(event, { maxRequests: 8 });
+    const security = await protectEndpoint(event, { maxRequests: 8, scope: 'analyze-image-essay', maxBodyBytes: 6 * 1024 * 1024 });
     if (security.response) return security.response;
 
     if (event.httpMethod !== 'POST') {

@@ -19,5 +19,7 @@ These variables are securely injected into Netlify Functions and should NEVER be
 - `SUPABASE_URL`: Supabase project URL used to validate bearer tokens.
 - `SUPABASE_PUBLISHABLE_KEY`: Publishable key used by the Supabase Auth user endpoint. `SUPABASE_ANON_KEY` remains supported for legacy projects.
 - `ALLOWED_ORIGINS`: Optional comma-separated list of additional preview or custom-domain origins.
+- `GLOPO_AI_DAILY_CAP`: Optional integer UTC daily call cap across paid AI endpoints (defaults to `500`; stored in deploy-isolated Netlify Blobs store `glopo-companion-rate-limits` and fails closed with `429`/`503`).
+- `ALLOWED_SIGNIN_EMAILS` / `ALLOWED_SIGNIN_DOMAINS`: Optional comma-separated email/domain allow-list enforced server-side against confirmed Supabase accounts (`email_confirmed_at || confirmed_at`).
 
 All serverless tool endpoints require a valid Supabase access token. Never configure a Supabase service-role or secret key for this validation path.
